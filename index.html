@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRREGULAR VERBS · MATCHING GAME</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0a3b47;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: #166b80;
+            border-radius: 40px;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #fff5db;
+            font-size: 2.2rem;
+            margin: 0 0 15px 0;
+        }
+        .top-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #125d72;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+        }
+        .timer {
+            background: #073d4b;
+            color: #ffdf9e;
+            font-family: monospace;
+            font-size: 2rem;
+            padding: 5px 25px;
+            border-radius: 50px;
+        }
+        .score {
+            background: #1f7f98;
+            color: white;
+            font-size: 1.8rem;
+            padding: 5px 25px;
+            border-radius: 50px;
+        }
+        .score span {
+            background: #fcf0cf;
+            color: #023a48;
+            padding: 3px 20px;
+            border-radius: 40px;
+            margin-left: 10px;
+        }
+        .restart {
+            background: #ffcf6e;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 8px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        .restart:active {
+            transform: translateY(3px);
+        }
+        .play-area {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            height: 550px;
+        }
+        .side-column {
+            flex: 1;
+            background: #1e7f97;
+            border-radius: 30px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .side-column h2 {
+            text-align: center;
+            color: #fff5dd;
+            font-size: 1.6rem;
+            margin: 0 0 15px 0;
+            position: sticky;
+            top: 0;
+            background: #1e7f97;
+            padding: 5px;
+        }
+        .words-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .word {
+            background: transparent;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            color: #ecf9ff;
+            cursor: pointer;
+            border-bottom: 1px solid #9fd1e6;
+        }
+        .word.selected {
+            background: #6cb8ff;
+            color: #001c33;
+            border-radius: 30px;
+        }
+        .word.matched {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .center-field {
+            flex: 2;
+            background: #208ba6;
+            border-radius: 30px;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        .center-field h2 {
+            text-align: center;
+            color: #fff5dd;
+            font-size: 1.6rem;
+            margin: 0 0 15px 0;
+            position: sticky;
+            top: 0;
+            background: #208ba6;
+            padding: 5px;
+        }
+        .pairs-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .pair-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 40px;
+        }
+        .pair-word {
+            background: #fcf0cf;
+            padding: 10px 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 40px;
+            color: #02313d;
+            min-width: 120px;
+            text-align: center;
+        }
+        .pair-arrow {
+            font-size: 2rem;
+            color: white;
+        }
+        .empty-slot {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 25px;
+            font-size: 1.5rem;
+            border-radius: 40px;
+            color: white;
+            min-width: 120px;
+            text-align: center;
+            border: 2px dashed white;
+        }
+        .message-box {
+            background: #146f88;
+            border-radius: 40px;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #fff8e6;
+            margin: 15px 0;
+        }
+        .footer {
+            text-align: center;
+            color: #dff3ff;
+            font-size: 1.2rem;
+            background: #105f73;
+            padding: 10px;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>IRREGULAR VERBS · MATCHING GAME</h1>
+    
+    <div class="top-panel">
+        <div class="timer" id="timer">10:00</div>
+        <div class="score">PAIRS <span id="matchCounter">0</span>/12</div>
+        <button class="restart" id="restartBtn">↻ RESTART</button>
+    </div>
+
+    <div class="play-area">
+        <div class="side-column">
+            <h2>BASE FORM</h2>
+            <div class="words-container" id="leftColumn"></div>
+        </div>
+        
+        <div class="center-field">
+            <h2>MATCHED PAIRS</h2>
+            <div class="pairs-grid" id="pairsGrid"></div>
+        </div>
+        
+        <div class="side-column">
+            <h2>PAST TENSE</h2>
+            <div class="words-container" id="rightColumn"></div>
+        </div>
+    </div>
+
+    <div class="message-box" id="message">Click base → click past → they move to center</div>
+    
+    <div class="footer">
+        ⭐ 12 irregular verbs · find all pairs ⭐
+    </div>
+</div>
+
+<script>
+(function() {
+    // 12 пар глаголов
+    const PAIRS = [
+        { base: 'drink', past: 'drank' },
+        { base: 'buy', past: 'bought' },
+        { base: 'eat', past: 'ate' },
+        { base: 'give', past: 'gave' },
+        { base: 'write', past: 'wrote' },
+        { base: 'see', past: 'saw' },
+        { base: 'come', past: 'came' },
+        { base: 'sing', past: 'sang' },
+        { base: 'make', past: 'made' },
+        { base: 'leave', past: 'left' },
+        { base: 'draw', past: 'drew' },
+        { base: 'win', past: 'won' }
+    ];
+
+    let baseWords = PAIRS.map(p => p.base);
+    let pastWords = PAIRS.map(p => p.past);
+    
+    let currentBase = [];
+    let currentPast = [];
+    let matchedPairs = [];
+    let selectedWord = null;
+    
+    let gameActive = true;
+    let gameCompleted = false;
+    let timeLeft = 600;
+    let timerInterval = null;
+
+    // DOM elements
+    const timerEl = document.getElementById('timer');
+    const matchCounter = document.getElementById('matchCounter');
+    const messageEl = document.getElementById('message');
+    const leftColumn = document.getElementById('leftColumn');
+    const rightColumn = document.getElementById('rightColumn');
+    const pairsGrid = document.getElementById('pairsGrid');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function isBaseMatched(base) {
+        return matchedPairs.some(p => p.base === base);
+    }
+
+    function isPastMatched(past) {
+        return matchedPairs.some(p => p.past === past);
+    }
+
+    function renderCenterField() {
+        let html = '';
+        
+        for (let i = 0; i < 12; i++) {
+            let pair = matchedPairs[i];
+            
+            if (pair) {
+                html += `
+                    <div class="pair-row">
+                        <div class="pair-word">${pair.base}</div>
+                        <div class="pair-arrow">→</div>
+                        <div class="pair-word">${pair.past}</div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="pair-row">
+                        <div class="empty-slot">______</div>
+                        <div class="pair-arrow">→</div>
+                        <div class="empty-slot">______</div>
+                    </div>
+                `;
+            }
+        }
+        
+        pairsGrid.innerHTML = html;
+        matchCounter.textContent = matchedPairs.length;
+    }
+
+    function renderSideColumns() {
+        let leftHtml = '';
+        currentBase.forEach(base => {
+            if (!isBaseMatched(base)) {
+                let selectedClass = (selectedWord && selectedWord.type === 'base' && selectedWord.word === base) ? 'selected' : '';
+                leftHtml += `<div class="word ${selectedClass}" data-base="${base}">${base}</div>`;
+            }
+        });
+        leftColumn.innerHTML = leftHtml;
+
+        let rightHtml = '';
+        currentPast.forEach(past => {
+            if (!isPastMatched(past)) {
+                let selectedClass = (selectedWord && selectedWord.type === 'past' && selectedWord.word === past) ? 'selected' : '';
+                rightHtml += `<div class="word ${selectedClass}" data-past="${past}">${past}</div>`;
+            }
+        });
+        rightColumn.innerHTML = rightHtml;
+    }
+
+    function render() {
+        renderSideColumns();
+        renderCenterField();
+    }
+
+    function checkWin() {
+        if (matchedPairs.length === 12) {
+            gameCompleted = true;
+            gameActive = false;
+            clearInterval(timerInterval);
+            messageEl.textContent = '✨ GREAT JOB! ✨';
+        }
+    }
+
+    function handleLeftClick(base) {
+        if (!gameActive || gameCompleted) return;
+        if (isBaseMatched(base)) return;
+
+        if (!selectedWord) {
+            selectedWord = { type: 'base', word: base };
+            messageEl.textContent = `Selected: ${base} → click its past form`;
+            render();
+            return;
+        }
+
+        if (selectedWord.type === 'base') {
+            if (selectedWord.word === base) {
+                selectedWord = null;
+                messageEl.textContent = 'Selection cleared';
+            } else {
+                selectedWord = { type: 'base', word: base };
+                messageEl.textContent = `Selected: ${base} → click its past form`;
+            }
+            render();
+            return;
+        }
+
+        if (selectedWord.type === 'past') {
+            let expectedBase = null;
+            for (let pair of PAIRS) {
+                if (pair.past === selectedWord.word) {
+                    expectedBase = pair.base;
+                    break;
+                }
+            }
+
+            if (expectedBase === base) {
+                matchedPairs.push({ base: base, past: selectedWord.word });
+                selectedWord = null;
+                messageEl.textContent = '✓ Correct! Pair moved to center';
+                render();
+                checkWin();
+            } else {
+                messageEl.textContent = '❌ Wrong pair';
+                selectedWord = { type: 'base', word: base };
+                render();
+            }
+        }
+    }
+
+    function handleRightClick(past) {
+        if (!gameActive || gameCompleted) return;
+        if (isPastMatched(past)) return;
+
+        if (!selectedWord) {
+            selectedWord = { type: 'past', word: past };
+            messageEl.textContent = `Selected: ${past} → click its base form`;
+            render();
+            return;
+        }
+
+        if (selectedWord.type === 'past') {
+            if (selectedWord.word === past) {
+                selectedWord = null;
+                messageEl.textContent = 'Selection cleared';
+            } else {
+                selectedWord = { type: 'past', word: past };
+                messageEl.textContent = `Selected: ${past} → click its base form`;
+            }
+            render();
+            return;
+        }
+
+        if (selectedWord.type === 'base') {
+            let expectedPast = null;
+            for (let pair of PAIRS) {
+                if (pair.base === selectedWord.word) {
+                    expectedPast = pair.past;
+                    break;
+                }
+            }
+
+            if (expectedPast === past) {
+                matchedPairs.push({ base: selectedWord.word, past: past });
+                selectedWord = null;
+                messageEl.textContent = '✓ Correct! Pair moved to center';
+                render();
+                checkWin();
+            } else {
+                messageEl.textContent = '❌ Wrong pair';
+                selectedWord = { type: 'past', word: past };
+                render();
+            }
+        }
+    }
+
+    leftColumn.addEventListener('click', (e) => {
+        let wordDiv = e.target.closest('.word');
+        if (!wordDiv) return;
+        let base = wordDiv.dataset.base;
+        if (base) handleLeftClick(base);
+    });
+
+    rightColumn.addEventListener('click', (e) => {
+        let wordDiv = e.target.closest('.word');
+        if (!wordDiv) return;
+        let past = wordDiv.dataset.past;
+        if (past) handleRightClick(past);
+    });
+
+    function updateTimer() {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (!gameActive || gameCompleted) return;
+            timeLeft--;
+            updateTimer();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                gameActive = false;
+                messageEl.textContent = matchedPairs.length === 12 ? '✨ GREAT JOB! ✨' : '⏳ ONE MORE TRY ⏳';
+            }
+        }, 1000);
+    }
+
+    function restart() {
+        if (timerInterval) clearInterval(timerInterval);
+        
+        currentBase = shuffleArray([...baseWords]);
+        currentPast = shuffleArray([...pastWords]);
+        matchedPairs = [];
+        selectedWord = null;
+        gameActive = true;
+        gameCompleted = false;
+        timeLeft = 600;
+        
+        updateTimer();
+        messageEl.textContent = 'Click base → click past → they move to center';
+        render();
+        startTimer();
+    }
+
+    restartBtn.addEventListener('click', restart);
+
+    // Initialize
+    currentBase = shuffleArray([...baseWords]);
+    currentPast = shuffleArray([...pastWords]);
+    render();
+    startTimer();
+})();
+</script>
+</body>
+</html>
